@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.cache
+voting.db
+voting.db-shm
+voting.db-wal
+.DS_Store
+.venv

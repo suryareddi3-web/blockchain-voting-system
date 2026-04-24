@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Real-time Blockchain Voting System</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="logo">
+      <div class="logo-circle"></div>
+      SecureVote
+    </div>
+    <div class="nav-links">
+      <button onclick="toggleView('homeView')">Home</button>
+      <button onclick="toggleView('voterView')" class="primary-btn">Voter Portal</button>
+      <button onclick="toggleView('adminView')">Admin Login</button>
+    </div>
+  </nav>
+
+  <!-- Global Status & Notifications -->
+  <div id="status" class="hidden"></div>
+  <div id="registrationNotification" class="status success hidden"></div>
+  <div id="verificationDetails" class="status info-text hidden"></div>
+
+  <!-- HOME VIEW -->
+  <main id="homeView" class="view-section active">
+    <div class="hero">
+      <div class="hero-content">
+        <span class="hero-label">Realtime Transparent Election</span>
+        <h1>Welcome to the Future of <span class="text-gradient">Secure Voting</span></h1>
+        <p>A fully fledged real-time project preventing double-voting and fraud using an immutable blockchain ledger, strong Aadhaar identity verification, and multi-factor authentication.</p>
+        <div class="hero-buttons">
+          <button onclick="toggleView('voterView')" class="primary-btn glow-btn">Register to Vote</button>
+        </div>
+      </div>
+      <div class="hero-image">
+        <img src="/assets/images/hero.png" alt="3D Secure Ballot Box">
+      </div>
+    </div>
+    
+    <!-- Info Section -->
+    <div class="features-grid">
+      <div class="feature-card 3d-hover">
+        <h3>🛡️ Uncompromised Security</h3>
+        <p>Every vote is secured in our private blockchain. Double voting is cryptographically impossible.</p>
+      </div>
+      <div class="feature-card 3d-hover">
+        <h3>👤 Strict Identity Checks</h3>
+        <p>Aadhaar name matching, phone OTP, and email token verifications are mandated for every user.</p>
+      </div>
+      <div class="feature-card 3d-hover">
+        <h3>📊 Real-time Results</h3>
+        <p>Watch democratic decisions unfold dynamically with zero delay between casting and counting.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- VOTER VIEW -->
+  <main id="voterView" class="view-section hidden">
+    <div class="split-layout">
+      <!-- Voter Presentation -->
+      <div class="side-presentation">
+        <h2>Your Voice. <br><span class="text-gradient">Your Identity.</span></h2>
+        <img src="/assets/images/voter.png?v=2" alt="Voter ID Security" class="floating-image">
+        <div class="instruction-box">
+          <h4>Registration Requirements</h4>
+          <ul>
+            <li>Name must <b>exactly match</b> your Voter ID Card.</li>
+            <li>Password must contain <b>1 Capital Letter</b>, <b>1 Number</b>, and <b>1 Special Character</b>.</li>
+            <li>Valid 10-digit Phone number and Voter ID Number required.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Authentication Section -->
+      <div class="auth-section card 3d-card" id="authSection">
+        <div class="tabs">
+          <button class="tab active" onclick="switchAuthTab('register')">Register</button>
+          <button class="tab" onclick="switchAuthTab('login')">Login</button>
+          <button class="tab" onclick="switchAuthTab('verify')">Verify</button>
+        </div>
+
+        <div id="registerTab" class="tab-content active">
+          <h3>Create Voter Profile</h3>
+          <div class="field-group">
+            <input id="registerName" placeholder="Full Username" />
+            <input id="registerAadhaarName" placeholder="Name exactly as on Voter ID" />
+            <input id="registerPassword" type="password" placeholder="Strong Password" />
+            <input id="registerEmail" placeholder="Email Address" />
+            <input id="registerPhone" placeholder="10-Digit Phone" />
+            <input id="registerNationalId" placeholder="Voter ID Number" />
+            <button id="registerBtn" class="primary-btn full-width">Register Now</button>
+          </div>
+        </div>
+
+        <div id="loginTab" class="tab-content hidden">
+          <h3>Voter Access</h3>
+          <div class="field-group">
+            <input id="loginName" placeholder="Registered Full Name" />
+            <input id="loginPassword" type="password" placeholder="Password" />
+            <button id="loginBtn" class="primary-btn full-width">Login</button>
+          </div>
+        </div>
+
+        <div id="verifyTab" class="tab-content hidden">
+          <h3>Verify Your Identity</h3>
+          
+          <label>Email Verification</label>
+          <div class="field-group">
+            <input id="verifyEmailAddress" placeholder="Enter Registered Email Address" />
+            <button id="sendEmailOtpBtn" onclick="handleSendEmailOtp()" class="secondary-btn full-width m-0">✉️ Send Email OTP</button>
+            <input id="verifyEmailOtp" placeholder="Enter 6-Digit Email OTP" />
+          </div>
+          <button id="verifyEmailBtn" class="primary-btn full-width mt-2">Complete Email Verification</button>
+          
+          <label class="mt-4">Phone Verification</label>
+          <div class="field-group">
+            <input id="verifyPhoneNumber" placeholder="Enter Registered Phone Number" />
+            <button id="sendPhoneOtpBtn" onclick="handleSendPhoneOtp()" class="secondary-btn full-width m-0">📱 Send SMS OTP</button>
+            <input id="verifyPhoneCode" placeholder="Enter 6-Digit SMS OTP" />
+          </div>
+          <button id="verifyPhoneBtn" class="primary-btn full-width mt-2">Complete Phone Verification</button>
+        </div>
+        <p class="status-indicator mt-4" id="userStatus">Not logged in.</p>
+      </div>
+
+      <!-- User Dashboard (Post-Login) -->
+      <section class="user-dashboard card 3d-card hidden" id="userDashboard">
+        <div class="flex-between">
+          <h2><span class="section-icon">👤</span> Voter Dashboard</h2>
+          <button id="logoutBtn" class="secondary-btn small">Logout</button>
+        </div>
+        <div class="status-panel" id="dashboardWelcome">Welcome!</div>
+        
+        <div class="dashboard-grid">
+          <div class="dashboard-segment user-info">
+            <h4>Profile Status</h4>
+            <div id="dashboardInfo" class="info-text"></div>
+            <hr>
+            <h4>Your Details</h4>
+            <div id="dashboardProfileDetails" class="info-text"></div>
+            <button id="dashboardEditBtn" class="secondary-btn full-width mt-2">Edit Profile</button>
+          </div>
+          
+          <div class="dashboard-segment vote-action">
+            <h4>Live Election Details</h4>
+            <div id="dashboardElectionInfo" class="info-text"></div>
+            <hr>
+            <div class="dashboard-party-section">
+              <h4>Participating Parties</h4>
+              <ul id="dashboardPartyList" class="result-list"></ul>
+            </div>
+            
+            <h4 class="mt-4">Cast Your Vote</h4>
+            <select id="dashboardCandidateSelect" class="modern-select"></select>
+            <button id="dashboardVoteBtn" class="primary-btn full-width glow-btn mt-2">Submit Vote Securely</button>
+            <button id="dashboardRefreshBtn" class="text-btn full-width mt-2">Refresh Dashboard</button>
+          </div>
+        </div>
+
+        <div id="dashboardEditForm" class="hidden mt-4 card">
+          <h4>Edit Profile</h4>
+          <input id="dashboardEditName" placeholder="Username" />
+          <input id="dashboardEditAadhaarName" placeholder="Aadhaar Name" />
+          <input id="dashboardEditEmail" placeholder="Email" />
+          <input id="dashboardEditPhone" placeholder="Phone" />
+          <input id="dashboardEditNationalId" placeholder="Aadhaar Number" />
+          <button id="dashboardSaveProfileBtn" class="primary-btn mt-2">Save Profile Updates</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ADMIN VIEW -->
+  <main id="adminView" class="view-section hidden">
+    <div class="admin-header text-center">
+      <img src="/assets/images/admin.png" alt="Admin Shield" class="admin-shield rotating">
+      <h2>Government Election Control</h2>
+      <p>Secure portal for authorized government officers only.</p>
+      <input id="adminSecret" type="password" placeholder="Enter Administrative Secret Key" class="admin-key">
+    </div>
+
+    <div class="admin-grid">
+      <!-- Election Lifecycle -->
+      <section class="card 3d-card">
+        <h3><span class="section-icon">📌</span> Election Phase Control</h3>
+        <p class="status-panel mt-2" id="phaseInfo">Loading phase...</p>
+        <p class="status-panel" id="contractStatus">Loading contract...</p>
+        <select id="phaseSelect" class="modern-select mt-2">
+          <option value="registration">Registration</option>
+          <option value="voting">Voting</option>
+          <option value="finished">Finished</option>
+        </select>
+        <button id="updatePhaseBtn" class="primary-btn full-width mt-2">Enforce Phase Change</button>
+        <button id="deployContractBtn" class="secondary-btn full-width mt-2">Deploy Voting Contract</button>
+      </section>
+
+      <!-- Voter Approval -->
+      <section class="card 3d-card">
+        <h3><span class="section-icon">✅</span> Voter Authorization</h3>
+        <p>Verify identities offline and approve voters here for democratic access.</p>
+        <div class="field-group mt-2">
+          <input id="approveVoterName" placeholder="Voter's Full Name" />
+          <button id="approveVoterBtn" class="primary-btn full-width">Approve Identity</button>
+        </div>
+      </section>
+
+      <!-- Candidate Registration -->
+      <section class="card 3d-card">
+        <h3><span class="section-icon">🧑‍⚖️</span> Register Candidate</h3>
+        <p>Allowed only during Registration phase.</p>
+        <div class="field-group mt-2">
+          <input id="candidateName" placeholder="Candidate Legal Name" />
+          <button id="addCandidateBtn" class="primary-btn full-width">Submit Candidate</button>
+        </div>
+      </section>
+
+      <!-- Manual Vote (Admin Override feature for Accessibility) -->
+      <section class="card 3d-card" style="display:none;">
+        <h3><span class="section-icon">🗳️</span> Cast Assisted Vote</h3>
+        <select id="candidateSelect"></select>
+        <button id="voteBtn">Cast Vote</button>
+      </section>
+    </div>
+
+    <!-- Data Overview (Admin only) -->
+    <div class="admin-monitoring">
+      <section class="card 3d-card wide-card">
+        <div class="flex-between">
+          <h3><span class="section-icon">📈</span> Live Real-time Results</h3>
+          <button id="refreshResults" class="secondary-btn small">Refresh</button>
+        </div>
+        <ul id="resultsList" class="result-list big-results"></ul>
+        <p class="status-panel mt-2" id="liveInfo">Real-time web sockets active.</p>
+      </section>
+
+      <section class="card 3d-card wide-card">
+        <div class="flex-between">
+          <h3><span class="section-icon">🔗</span> Full Blockchain Ledger</h3>
+          <button id="refreshChain" class="secondary-btn small">Refresh Chain</button>
+        </div>
+        <pre id="chainView" class="code-block"></pre>
+      </section>
+      
+      <section class="card 3d-card wide-card">
+        <div class="flex-between">
+          <h3><span class="section-icon">🕒</span> Audit Log monitoring</h3>
+          <button id="loadAuditBtn" class="secondary-btn small">Fetch Logs</button>
+        </div>
+        <div id="auditLog" class="audit-log"></div>
+      </section>
+    </div>
+  </main>
+  
+  <section class="card 3d-card wide-card hidden" id="hiddenHistoryBlock">
+    <!-- Unused history block to ensure JS doesn't break -->
+    <button id="refreshHistory">Refresh History</button>
+    <div id="historyList"></div>
+  </section>
+
+  <!-- POPUP OVERLAY -->
+  <div id="popupOverlay" class="hidden popup-overlay">
+    <div class="popup-card 3d-card">
+      <div class="popup-icon">⚠️</div>
+      <p id="popupMessage"></p>
+      <button id="popupCloseBtn" class="primary-btn full-width mt-4">Understood & Close</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+  <script>
+    function toggleView(viewId) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active', 'hidden'));
+      document.querySelectorAll('.view-section').forEach(el => {
+        if(el.id === viewId) {
+          el.classList.add('active');
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('active');
+        }
+      });
+    }
+
+    function switchAuthTab(tabName) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(tc => {
+        tc.classList.add('hidden');
+        tc.classList.remove('active');
+      });
+      event.target.classList.add('active');
+      document.getElementById(tabName + 'Tab').classList.remove('hidden');
+      document.getElementById(tabName + 'Tab').classList.add('active');
+    }
+  </script>
+</body>
+</html>
