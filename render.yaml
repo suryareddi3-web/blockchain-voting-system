@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: blockchain-voting-system
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: MONGODB_URI
+        sync: false # Tells Render to prompt the user for the connection string during the 1-click deploy
